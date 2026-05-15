@@ -1,0 +1,188 @@
+# PCG Ensemble Learning Framework Configuration
+# This file defines all experiment parameters
+
+# ============================================================
+# DATA CONFIGURATION
+# ============================================================
+data:
+  embeddings_path: "embeddings/pcg_embeddings.npy"
+  labels_path: "embeddings/pcg_labels.npy"
+  metadata_path: "embeddings/embedding_metadata.pkl"
+  
+  # Label handling strategy
+  exclude_unknown: false  # Remove samples with label -1
+  
+  # Data splitting
+  split_strategy: "stratified_group"  # "stratified_group", "group", or "stratified"
+  n_splits: 5
+  random_state: 42
+
+# ============================================================
+# MODEL CONFIGURATION
+# ============================================================
+models:
+  # Baseline models to train
+  baselines:
+    - logistic_regression
+    - linear_svm
+    - knn
+    - xgboost
+    - mlp
+  
+  # Baseline hyperparameters
+  baseline_params:
+    logistic_regression:
+      max_iter: 1000
+      class_weight: "balanced"
+    
+    linear_svm:
+      max_iter: 2000
+      class_weight: "balanced"
+    
+    knn:
+      n_neighbors: 5
+      metric: "euclidean"
+    
+    xgboost:
+      n_estimators: 100
+      max_depth: 5
+      learning_rate: 0.1
+    
+    mlp:
+      hidden_layer_sizes: [128, 64, 32]
+      learning_rate_init: 0.001
+      max_iter: 200
+
+# ============================================================
+# ENSEMBLE CONFIGURATION
+# ============================================================
+ensemble:
+  # Ensemble methods to evaluate
+  methods:
+    - soft_voting
+    - weighted_voting
+    - stacking  # Optional
+  
+  # Whether to use out-of-fold predictions for stacking
+  use_oof: true
+  
+  # Stacking meta-learner
+  meta_learner: "logistic_regression"
+
+# ============================================================
+# CLASS IMBALANCE HANDLING
+# ============================================================
+imbalance:
+  strategy: "class_weight"  # "class_weight", "oversample", "undersample"
+  class_weight: "balanced"
+
+# ============================================================
+# CALIBRATION CONFIGURATION
+# ============================================================
+calibration:
+  # Calibration methods to evaluate
+  methods:
+    - temperature_scaling
+    - isotonic_regression
+  
+  # Calibration split (fraction of validation for calibration)
+  calibration_split: 0.5
+  
+  # ECE bin configuration
+  n_bins: 10
+
+# ============================================================
+# EVALUATION CONFIGURATION
+# ============================================================
+evaluation:
+  # Required metrics (all will be computed)
+  metrics:
+    - accuracy
+    - precision
+    - recall
+    - f1_weighted
+    - f1_macro
+    - auroc
+    - auprc
+    - sensitivity
+    - specificity
+  
+  # Bootstrap configuration for confidence intervals
+  bootstrap:
+    enabled: true
+    n_bootstrap: 1000
+    confidence_interval: 0.95
+
+# ============================================================
+# VISUALIZATION CONFIGURATION
+# ============================================================
+visualization:
+  output_dir: "figures"
+  figsize: [10, 8]
+  dpi: 300
+  
+  # Plots to generate
+  plots:
+    - roc_curves
+    - pr_curves
+    - confusion_matrices
+    - calibration_curves
+    - metric_comparison
+    - embedding_visualization  # PCA or UMAP
+    - confidence_distribution
+
+# ============================================================
+# EMBEDDING ANALYSIS
+# ============================================================
+embedding_analysis:
+  # Dimensionality reduction method for visualization
+  visualization_method: "pca"  # "pca" or "umap"
+  
+  # Compute embedding statistics
+  compute_similarity: true
+  compute_separation: true
+
+# ============================================================
+# ERROR ANALYSIS
+# ============================================================
+error_analysis:
+  # Analyze error patterns
+  analyze_false_positives: true
+  analyze_false_negatives: true
+  analyze_disagreements: true
+  
+  # High-uncertainty sample analysis
+  uncertainty_threshold: 0.75  # Confidence threshold
+
+# ============================================================
+# REPORTING CONFIGURATION
+# ============================================================
+reporting:
+  # Generate technical report
+  generate_report: true
+  report_path: "reports/technical_report.md"
+  
+  # Generate model card
+  generate_model_card: true
+  model_card_path: "reports/model_card.md"
+  
+  # Save detailed results
+  save_predictions: true
+  save_metrics: true
+  save_fold_results: true
+
+# ============================================================
+# REPRODUCIBILITY
+# ============================================================
+reproducibility:
+  # Save experiment configuration
+  save_config: true
+  
+  # Save random seeds
+  log_seeds: true
+  
+  # Save system info
+  log_system_info: true
+  
+  # Save code snapshots (optional)
+  save_code_snapshot: false
